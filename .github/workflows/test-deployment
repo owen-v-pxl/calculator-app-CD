@@ -1,0 +1,23 @@
+name: Test Environment Deployment
+
+on:
+  push:
+    branches: [ "main" ] # Or "master", depending on your default branch
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    
+    steps:
+      - name: Pull latest Docker image
+        run: docker pull ovpxl/calculator-app:latest
+
+      - name: Stop and remove existing container
+        run: |
+          docker stop calculator-app || true
+          docker rm calculator-app || true
+
+      - name: Run new container
+        run: |
+          docker run -d --name calculator-app -p 3000:3000 ovpxl/calculator-app:latest
